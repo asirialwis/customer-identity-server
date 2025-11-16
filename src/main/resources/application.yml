@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: customer-identity-service # This is the key identifier
+  config:
+    import: "optional:configserver:http://localhost:8888" # Points to the Config Server
+server:
+  port: 0 # IMPORTANT: Set port to 0. Eureka will assign a free port dynamically.
+
+
+# Expose the service's health endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,info,gateway"
+
+
+# 🔑 MODIFY THIS BLOCK 🔑
+eureka:
+  instance:
+    # Forces the client to use 127.0.0.1
+    prefer-ip-address: true
+    ip-address: 127.0.0.1
+    # 🌟 ADD THIS METADATA 🌟
+    metadata-map:
+      instanceId: ${spring.application.name}:${random.value}
+      # This is the critical line: it tells the load balancer that '127.0.0.1' is its NID.
+      # This hint forces the Gateway to route traffic correctly in local dev environments.
+      zone: default
